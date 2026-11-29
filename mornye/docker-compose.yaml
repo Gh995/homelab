@@ -1,0 +1,42 @@
+services:
+  mornye-web:
+    image: ghcr.io/mornyeapp/mornye-python:latest
+    command: ["--web", "--host", "0.0.0.0", "--port", "8000"]
+    user: "${PUID:-1000}:${PGID:-1000}"
+    ports:
+      - "8000:8000"
+    shm_size: "1gb"
+    environment:
+      MORNYE_REGISTRIES: "${MORNYE_REGISTRIES}"
+      MORNYE_WEB_TOKEN: "${MORNYE_WEB_TOKEN}"
+      MORNYE_DOWNLOAD_DIR: "${MORNYE_DOWNLOAD_DIR:-/app/downloads}"
+      MORNYE_DATA_DIR: "${MORNYE_DATA_DIR:-/home/mornye/.mornye}"
+      MORNYE_USE_ARTIST_SUBFOLDERS: "${MORNYE_USE_ARTIST_SUBFOLDERS:-true}"
+      MORNYE_USE_ALBUM_SUBFOLDERS: "${MORNYE_USE_ALBUM_SUBFOLDERS:-true}"
+      MORNYE_FILENAME_FORMAT: "${MORNYE_FILENAME_FORMAT:-{track} - {title}}"
+      MORNYE_SERVICES: "${MORNYE_SERVICES:-tidal,qobuz,amazon,deezer}"
+      MORNYE_QUALITY: "${MORNYE_QUALITY:-HI_RES_LOSSLESS}"
+      MORNYE_VERIFY_HIRES: "${MORNYE_VERIFY_HIRES:-true}"
+      MORNYE_TRANSCODE_TO: "${MORNYE_TRANSCODE_TO:-flac}"
+      MORNYE_EMBED_LYRICS: "${MORNYE_EMBED_LYRICS:-true}"
+      MORNYE_LYRICS_PROVIDERS: "${MORNYE_LYRICS_PROVIDERS:-lrclib,apple,binilyrics}"
+      MORNYE_SAVE_LRC: "${MORNYE_SAVE_LRC:-false}"
+      MORNYE_ENRICH_METADATA: "${MORNYE_ENRICH_METADATA:-true}"
+      MORNYE_ENRICH_PROVIDERS: "${MORNYE_ENRICH_PROVIDERS:-deezer,apple,qobuz,tidal}"
+      MORNYE_PROGRESS_BARS: "${MORNYE_PROGRESS_BARS:-0}"
+    volumes:
+      - "${MUSIC_HOST_DIR:-/home/aqua/data/music}:/app/downloads"
+      - "${DATA_HOST_DIR:-./.mornye_docker}:/home/mornye/.mornye"
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python3",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz', timeout=3)",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
